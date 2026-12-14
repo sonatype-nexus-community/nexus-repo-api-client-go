@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Description** | Pointer to **string** |  | [optional] 
+**IncludeQueryParameters** | Pointer to **bool** | Determines whether the request&#39;s query string is included with the path when evaluating matchers. When enabled, matchers are evaluated against the request path followed by its query string (for example /foo/bar?x&#x3D;1). When disabled, only the request path is evaluated. Defaults to true. | [optional] [default to true]
 **Matchers** | Pointer to **[]string** | Regular expressions used to identify request paths that are allowed or blocked (depending on mode) | [optional] 
 **Mode** | Pointer to **string** | Determines what should be done with requests when their path matches any of the matchers | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
@@ -52,6 +53,31 @@ SetDescription sets Description field to given value.
 `func (o *RoutingRuleXO) HasDescription() bool`
 
 HasDescription returns a boolean if a field has been set.
+
+### GetIncludeQueryParameters
+
+`func (o *RoutingRuleXO) GetIncludeQueryParameters() bool`
+
+GetIncludeQueryParameters returns the IncludeQueryParameters field if non-nil, zero value otherwise.
+
+### GetIncludeQueryParametersOk
+
+`func (o *RoutingRuleXO) GetIncludeQueryParametersOk() (*bool, bool)`
+
+GetIncludeQueryParametersOk returns a tuple with the IncludeQueryParameters field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIncludeQueryParameters
+
+`func (o *RoutingRuleXO) SetIncludeQueryParameters(v bool)`
+
+SetIncludeQueryParameters sets IncludeQueryParameters field to given value.
+
+### HasIncludeQueryParameters
+
+`func (o *RoutingRuleXO) HasIncludeQueryParameters() bool`
+
+HasIncludeQueryParameters returns a boolean if a field has been set.
 
 ### GetMatchers
 

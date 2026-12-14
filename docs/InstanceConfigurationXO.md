@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ConfigurationXOs** | Pointer to [**[]ConfigurationXO**](ConfigurationXO.md) |  | [optional] 
+**Flags** | Pointer to **map[string]string** |  | [optional] 
 
 ## Methods
 
@@ -49,6 +50,31 @@ SetConfigurationXOs sets ConfigurationXOs field to given value.
 `func (o *InstanceConfigurationXO) HasConfigurationXOs() bool`
 
 HasConfigurationXOs returns a boolean if a field has been set.
+
+### GetFlags
+
+`func (o *InstanceConfigurationXO) GetFlags() map[string]string`
+
+GetFlags returns the Flags field if non-nil, zero value otherwise.
+
+### GetFlagsOk
+
+`func (o *InstanceConfigurationXO) GetFlagsOk() (*map[string]string, bool)`
+
+GetFlagsOk returns a tuple with the Flags field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFlags
+
+`func (o *InstanceConfigurationXO) SetFlags(v map[string]string)`
+
+SetFlags sets Flags field to given value.
+
+### HasFlags
+
+`func (o *InstanceConfigurationXO) HasFlags() bool`
+
+HasFlags returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

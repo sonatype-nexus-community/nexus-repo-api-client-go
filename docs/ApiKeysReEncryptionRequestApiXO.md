@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**AlgorithmForDecryption** | Pointer to **string** | Optional - The algorithm to be used to decrypt the principals | [optional] 
-**IterationsForDecryption** | Pointer to **int32** | Optional - The iterations to be used to decrypt the principals | [optional] 
+**AlgorithmForDecryption** | Pointer to **string** | Optional - The algorithm to be used to decrypt the principals. Defaults to the current secrets algorithm (nexus.security.secrets.algorithm.target, PBKDF2WithHmacSHA256 if not set) | [optional] 
+**IterationsForDecryption** | Pointer to **int32** | Optional - The iterations to be used to decrypt the principals. Defaults to the current secrets iterations (nexus.security.secrets.iterations.target, 10000 if not set) when the algorithm is the current secrets algorithm, otherwise to that algorithm&#39;s default | [optional] 
 **NotifyEmail** | Pointer to **string** | Optional - Email to notify when task finishes | [optional] 
 
 ## Methods

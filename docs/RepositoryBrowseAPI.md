@@ -24,12 +24,12 @@ import (
 	"context"
 	"fmt"
 	"os"
-	sonatyperepo "github.com/sonatype-nexus-community/nexus-repo-api-client-go/v395"
+	sonatyperepo "github.com/sonatype-nexus-community/nexus-repo-api-client-go/v397"
 )
 
 func main() {
 	repositoryName := "repositoryName_example" // string | Repository name
-	path := "path_example" // string | Folder path to delete (URL-encoded)
+	path := "path_example" // string | Node id of the folder to delete, as returned by the browse endpoint (each path segment URL-encoded, '/' as separator)
 
 	configuration := sonatyperepo.NewConfiguration()
 	apiClient := sonatyperepo.NewAPIClient(configuration)
@@ -57,7 +57,7 @@ Other parameters are passed through a pointer to a apiDeleteRepositoriesBrowseRe
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
- **path** | **string** | Folder path to delete (URL-encoded) | 
+ **path** | **string** | Node id of the folder to delete, as returned by the browse endpoint (each path segment URL-encoded, &#39;/&#39; as separator) | 
 
 ### Return type
 
@@ -92,7 +92,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	sonatyperepo "github.com/sonatype-nexus-community/nexus-repo-api-client-go/v395"
+	sonatyperepo "github.com/sonatype-nexus-community/nexus-repo-api-client-go/v397"
 )
 
 func main() {

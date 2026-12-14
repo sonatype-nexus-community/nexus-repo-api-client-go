@@ -5,12 +5,12 @@ info:
     url: https://github.com/sonatype-nexus-community
   description: "This documents the available APIs into [Sonatype Nexus Repository\
     \ Manager](https://www.sonatype.com/products/sonatype-nexus-repository) as of\
-    \ version 3.96.0-09."
+    \ version 3.99.0-15."
   license:
     name: Apache-2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
   title: Sonatype Nexus Repository Manager
-  version: 3.96.0-09
+  version: 3.99.0-15
 servers:
 - url: /service/rest
 security:
@@ -1101,7 +1101,9 @@ paths:
     get:
       operationId: listConfiguration
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1138,9 +1140,20 @@ paths:
       tags:
       - Instance configuration
     put:
+      description: "Applies an exported configuration to this instance. The root of\
+        \ the payload can carry an optional 'flags' object of key/value pairs that\
+        \ alter how it is applied; every flag so far is an on/off switch with the\
+        \ value true or false. 'force.proxy.repository.firewall.configuration.overwrite':\
+        \ true replaces the firewall mode a repository already has with the one derived\
+        \ from an imported 'firewall.audit' capability; without it only a repository\
+        \ that has no firewall mode yet is configured. Flags this instance does not\
+        \ know, and known flags with a value other than true or false, are ignored\
+        \ and named in the response."
       operationId: updateConfiguration
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1185,7 +1198,9 @@ paths:
     get:
       operationId: listConfigurationAssets
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1254,7 +1269,9 @@ paths:
     post:
       operationId: createConfigurationAssetsImport
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1308,7 +1325,9 @@ paths:
     delete:
       operationId: deleteConfigurationCipher
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1353,7 +1372,9 @@ paths:
     post:
       operationId: createConfigurationCipher
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1406,7 +1427,9 @@ paths:
     post:
       operationId: createConfigurationTransferComplete
       parameters:
-      - description: Migration protocol version (must be '1')
+      - description: "Migration protocol version spoken by the calling migration tool,\
+          \ for example '2'. A version this instance cannot serve is rejected with\
+          \ 400."
         explode: false
         in: header
         name: X-Nexus-Migration-Protocol-Version
@@ -1483,7 +1506,7 @@ paths:
       operationId: updateEmail
       requestBody:
         content:
-          '*/*':
+          application/json:
             schema:
               $ref: "#/components/schemas/ApiEmailConfiguration"
         required: true
@@ -1504,6 +1527,7 @@ paths:
         content:
           '*/*':
             schema:
+              format: email
               type: string
         description: An email address to send a test email to
         required: true
@@ -1525,6 +1549,148 @@ paths:
       summary: Send a test email to the email address provided in the request body
       tags:
       - Email
+  /v1/evaluation/repositories:
+    patch:
+      operationId: updateEvaluationRepositories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesRequestXO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesResponseXO"
+          description: Repository monitoring updated successfully
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesResponseXO"
+          description: Invalid input - at least one of addRepositoryIds or removeRepositoryIds
+            required
+        "403":
+          description: Insufficient permissions to update repository monitoring
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesResponseXO"
+          description: Failed to update monitoring for some repositories
+      summary: Independently update monitored repositories (add/remove without changing
+        settings)
+      tags:
+      - Hosted Repository Evaluation
+  /v1/evaluation/settings:
+    get:
+      operationId: listEvaluationSettings
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalEvaluationSettingsXO"
+          description: Global evaluation settings retrieved successfully
+        "403":
+          description: Insufficient permissions to read global evaluation settings
+      summary: Get global evaluation settings
+      tags:
+      - Hosted Repository Evaluation
+    patch:
+      operationId: updateEvaluationSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsRequestXO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateSettingsResponseXO"
+          description: Settings updated successfully
+        "400":
+          description: Invalid input
+        "403":
+          description: Insufficient permissions
+        "409":
+          description: Settings not yet initialised — use PUT first
+      summary: Update global evaluation settings
+      tags:
+      - Hosted Repository Evaluation
+  /v1/evaluation/settings-with-repos:
+    patch:
+      operationId: patchEvaluationSettingsWithRepos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesRequestXO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesResponseXO"
+          description: Global evaluation settings and/or repository monitoring updated
+            successfully. A scope or stage change is then applied to existing evaluation
+            jobs in the background.
+        "400":
+          description: Invalid input - at least one parameter required
+        "403":
+          description: Insufficient permissions to update global evaluation settings
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchGlobalSettingsAndRepositoriesResponseXO"
+          description: Failed to update - transaction rolled back
+      summary: Partially update global evaluation settings and/or repository monitoring
+        (PATCH)
+      tags:
+      - Hosted Repository Evaluation
+    put:
+      operationId: updateEvaluationSettingsWithRepos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GlobalSettingsWithRepositoriesXO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSettingsWithRepositoriesResponseXO"
+          description: Global evaluation settings and repository monitoring updated
+            successfully in a single transaction. A scope or stage change is then
+            applied to existing evaluation jobs in the background.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSettingsWithRepositoriesResponseXO"
+          description: Invalid input - bad request
+        "403":
+          description: Insufficient permissions to update global evaluation settings
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalSettingsWithRepositoriesResponseXO"
+          description: Failed to enable monitoring for some repositories - entire
+            transaction rolled back
+      summary: Atomically update global evaluation settings and enable repository
+        monitoring (PUT)
+      tags:
+      - Hosted Repository Evaluation
   /v1/formats/upload-specs:
     get:
       operationId: listFormatsUploadSpecs
@@ -1562,6 +1728,77 @@ paths:
       summary: Get upload field requirements for the desired format
       tags:
       - Formats
+  /v1/hosted-repository-evaluation/jobs/count:
+    get:
+      operationId: listHostedRepositoryEvaluationJobsCount
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Get total count of evaluation jobs
+      tags:
+      - Hosted Repository Evaluation Jobs
+  /v1/hosted-repository-evaluation/jobs/queued:
+    get:
+      operationId: listHostedRepositoryEvaluationJobsQueued
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Get all queued evaluation jobs
+      tags:
+      - Hosted Repository Evaluation Jobs
+  /v1/hosted-repository-evaluation/jobs/scheduler/start:
+    post:
+      operationId: createHostedRepositoryEvaluationJobsSchedulerStart
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Start/enable the evaluation scheduler
+      tags:
+      - Hosted Repository Evaluation Jobs
+  /v1/hosted-repository-evaluation/jobs/scheduler/status:
+    get:
+      operationId: listHostedRepositoryEvaluationJobsSchedulerStatus
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Get scheduler status and schedule
+      tags:
+      - Hosted Repository Evaluation Jobs
+  /v1/hosted-repository-evaluation/jobs/scheduler/stop:
+    post:
+      operationId: createHostedRepositoryEvaluationJobsSchedulerStop
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Stop/disable the evaluation scheduler
+      tags:
+      - Hosted Repository Evaluation Jobs
+  /v1/hosted-repository-evaluation/jobs/scheduler/update-schedule:
+    post:
+      operationId: createHostedRepositoryEvaluationJobsSchedulerUpdateSchedule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScheduleRequest"
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      summary: Update the scheduler cron expression
+      tags:
+      - Hosted Repository Evaluation Jobs
   /v1/http:
     delete:
       operationId: deleteHttp
@@ -1970,12 +2207,16 @@ paths:
       responses:
         "204":
           description: Reconciliation plans created and executed
+        "400":
+          description: "Invalid parameters, or the plan task does not exist"
         "401":
           description: Authentication required
         "403":
           description: Insufficient permissions
         "404":
           description: Reconciliation plan not found
+        "409":
+          description: "The plan task is disabled, so nothing was started"
       summary: Create reconciliation plans with selected parameters
       tags:
       - Reconcile Plan
@@ -1984,12 +2225,16 @@ paths:
       responses:
         "204":
           description: Reconciliation plans executed
+        "400":
+          description: The execute plan task does not exist
         "401":
           description: Authentication required
         "403":
           description: Insufficient permissions
         "404":
           description: Reconciliation plan not found
+        "409":
+          description: "The execute plan task is disabled, so nothing was started"
       summary: Execute all non executed reconciliation plans
       tags:
       - Reconcile Plan
@@ -2142,12 +2387,16 @@ paths:
       responses:
         "204":
           description: Reconciliation plans executed
+        "400":
+          description: The execute plan task does not exist
         "401":
           description: Authentication required
         "403":
           description: Insufficient permissions
         "404":
           description: Reconciliation plan not found
+        "409":
+          description: "The execute plan task is disabled, so nothing was started"
       summary: Execute a reconciliation plan based on its Id
       tags:
       - Reconcile Plan
@@ -7123,7 +7372,8 @@ paths:
         schema:
           type: string
         style: simple
-      - description: Folder path to delete (URL-encoded)
+      - description: "Node id of the folder to delete, as returned by the browse endpoint\
+          \ (each path segment URL-encoded, '/' as separator)"
         explode: true
         in: query
         name: path
@@ -7135,7 +7385,8 @@ paths:
         "204":
           description: Folder deletion initiated
         "400":
-          description: Path parameter is required
+          description: "Path parameter is missing, does not name a folder, or is not\
+            \ correctly URL-encoded"
         "403":
           description: Insufficient permissions to delete folder
         "404":
@@ -7172,6 +7423,8 @@ paths:
                   $ref: "#/components/schemas/BrowseNodeXO"
                 type: array
           description: Browse nodes returned
+        "400":
+          description: Path is not correctly URL-encoded
         "403":
           description: Insufficient permissions to browse repository
         "404":
@@ -7179,6 +7432,64 @@ paths:
       summary: List browse nodes for a repository path
       tags:
       - Repository Browse
+  /v1/repositories/{repositoryName}/evaluation-settings:
+    get:
+      operationId: "get{repositoryname}Evaluation-settingsRepository"
+      parameters:
+      - description: Repository name
+        explode: false
+        in: path
+        name: repositoryName
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepositoryEvaluationSettingsXO"
+          description: Evaluation settings retrieved successfully
+        "400":
+          description: Invalid repository type or request
+        "403":
+          description: Insufficient permissions to access repository
+        "404":
+          description: Repository not found
+      summary: Get evaluation settings for a repository
+      tags:
+      - Hosted Repository Evaluation
+    put:
+      operationId: "update{repositoryname}Evaluation-settingsRepository"
+      parameters:
+      - description: Repository name
+        explode: false
+        in: path
+        name: repositoryName
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RepositoryEvaluationSettingsXO"
+        description: Evaluation settings
+        required: true
+      responses:
+        "200":
+          description: Evaluation settings updated successfully
+        "400":
+          description: Invalid settings provided
+        "403":
+          description: Insufficient permissions to modify repository
+        "404":
+          description: Repository not found
+      summary: Update evaluation settings for a repository
+      tags:
+      - Hosted Repository Evaluation
   /v1/repositories/{repositoryName}/health-check:
     delete:
       operationId: deleteRepositoriesHealthCheck
@@ -7291,6 +7602,88 @@ paths:
         repositories only.
       tags:
       - Repository Management
+  /v1/repository-dashboard:
+    get:
+      operationId: listRepositoryDashboard
+      parameters:
+      - explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          default: 1
+          format: int32
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: pageSize
+        required: false
+        schema:
+          default: 50
+          format: int32
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: sortBy
+        required: false
+        schema:
+          default: name
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: sortOrder
+        required: false
+        schema:
+          default: asc
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: search
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: format
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: monitoring
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepositoryDashboardResponse"
+          description: successful operation
+      tags:
+      - REPOSITORY_DASHBOARD
+  /v1/repository-dashboard/formats:
+    get:
+      operationId: listRepositoryDashboardFormats
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  type: string
+                type: array
+          description: successful operation
+      tags:
+      - REPOSITORY_DASHBOARD
   /v1/repositorySettings:
     get:
       operationId: listRepositorySettings
@@ -8080,6 +8473,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
+        required: false
+        schema:
+          type: string
+        style: form
       - description: p2 plugin name
         explode: true
         in: query
@@ -8756,6 +9165,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
+        required: false
+        schema:
+          type: string
+        style: form
       - description: p2 plugin name
         explode: true
         in: query
@@ -9421,6 +9846,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
+        required: false
+        schema:
+          type: string
+        style: form
       - description: p2 plugin name
         explode: true
         in: query
@@ -9578,32 +10019,59 @@ paths:
       - Search
   /v1/search/repositories:
     get:
+      description: "Returns the repositories containing the given component version,\
+        \ each with the number of distinct versions of that component the repository\
+        \ holds. For a Maven 2 snapshot, supply 'maven.baseVersion' instead of 'version'\
+        \ so that all timestamped builds of a base version (for example '1.2.3-SNAPSHOT')\
+        \ are matched and counted as a single version."
       operationId: listSearchRepositories
       parameters:
-      - explode: true
+      - description: "The repository format to search, for example 'maven2', 'npm'\
+          \ or 'nuget'."
+        explode: true
         in: query
         name: format
-        required: false
+        required: true
         schema:
           type: string
         style: form
-      - explode: true
+      - allowEmptyValue: true
+        description: The component namespace (the Maven group). May be omitted or
+          left blank for formats that have no namespace.
+        explode: true
         in: query
         name: namespace
         required: false
         schema:
           type: string
         style: form
-      - explode: true
+      - description: The component name.
+        explode: true
         in: query
         name: name
+        required: true
+        schema:
+          type: string
+        style: form
+      - allowEmptyValue: true
+        description: The exact component version to find repositories for. Required
+          unless 'maven.baseVersion' is supplied.
+        explode: true
+        in: query
+        name: version
         required: false
         schema:
           type: string
         style: form
-      - explode: true
+      - allowEmptyValue: true
+        description: "For Maven 2 snapshot searches, the base version (for example\
+          \ '1.2.3-SNAPSHOT'), which matches every timestamped build that shares that\
+          \ base version. Supply this instead of 'version'; the per-repository version\
+          \ counts are then reported per base version rather than per timestamped\
+          \ build."
+        explode: true
         in: query
-        name: version
+        name: maven.baseVersion
         required: false
         schema:
           type: string
@@ -9615,6 +10083,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/RepositoriesForVersionResponse"
           description: successful operation
+      summary: List the repositories that contain a specific component version
       tags:
       - Search
   /v1/search/suggest:
@@ -10522,6 +10991,133 @@ paths:
       summary: Create or update OAuth2/OIDC configuration
       tags:
       - "Security: OAuth2/OIDC"
+  /v1/security/oauth2/users:
+    get:
+      description: "Returns the OAuth2 user records cached in the Nexus Repository\
+        \ database. The response is limited to 1,000 users."
+      operationId: listSecurityOauth2Users
+      parameters:
+      - description: An optional term to search user IDs for.
+        explode: true
+        in: query
+        name: userId
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/OAuth2UserXO"
+                type: array
+          description: List of OAuth2 users returned
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient permissions
+      summary: Retrieve a list of cached OAuth2 users
+      tags:
+      - "Security management: OAuth2 users"
+    post:
+      description: "This operation applies only to the OAuth2 user records cached\
+        \ in the Nexus Repository database. Nothing is sent to the remote OAuth2 identity\
+        \ provider. This allows an administrator to pre-assign roles that apply from\
+        \ the moment the record is created until the user's first login. Those roles\
+        \ are not durable: at first login the identity provider's groups claim replaces\
+        \ them, along with the first name, last name and email address."
+      operationId: createSecurityOauth2Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OAuth2UserXO"
+        description: The OAuth2 user to create
+        required: true
+      responses:
+        "201":
+          description: OAuth2 user created
+        "400":
+          description: Invalid user data
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient permissions
+        "409":
+          description: A record already exists for this user ID
+      summary: Create a cached OAuth2 user record
+      tags:
+      - "Security management: OAuth2 users"
+  /v1/security/oauth2/users/{userId}:
+    get:
+      description: This operation applies only to the OAuth2 user records cached in
+        the Nexus Repository database. Nothing is sent to the remote OAuth2 identity
+        provider.
+      operationId: getSecurityOauth2Users
+      parameters:
+      - description: The user ID the request should apply to.
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuth2UserXO"
+          description: OAuth2 user returned
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient permissions
+        "404":
+          description: User not found
+      summary: Retrieve a cached OAuth2 user by user ID
+      tags:
+      - "Security management: OAuth2 users"
+    put:
+      description: "This operation applies only to the OAuth2 user records cached\
+        \ in the Nexus Repository database. Nothing is sent to the remote OAuth2 identity\
+        \ provider. Only the status is updated: the first name, last name, email address\
+        \ and roles are re-applied from the ID token on every login, so changes to\
+        \ those fields would not survive the user's next sign-in and are ignored."
+      operationId: updateSecurityOauth2Users
+      parameters:
+      - description: The user ID the request should apply to.
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OAuth2UserXO"
+        description: The OAuth2 user to update
+        required: true
+      responses:
+        "204":
+          description: OAuth2 user updated
+        "400":
+          description: "Invalid user data, or user ID in path does not match the body"
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient permissions
+        "404":
+          description: User not found
+      summary: Update the status of a cached OAuth2 user
+      tags:
+      - "Security management: OAuth2 users"
   /v1/security/privileges:
     get:
       operationId: getAllPrivileges
@@ -11408,6 +12004,68 @@ paths:
       summary: Update a SAML user's roles and attributes.
       tags:
       - "Security management: SAML users"
+  /v1/security/service-account-tokens:
+    get:
+      operationId: listSecurityServiceAccountTokens
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceAccountXO"
+          description: Service account list returned
+        "403":
+          description: Insufficient permissions — requires nexus:service-accounts:read
+      summary: List all service account tokens (never exposes secret material)
+      tags:
+      - "Security management: service account tokens"
+    post:
+      operationId: createSecurityServiceAccountTokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceAccountCreateXO"
+        description: Service account to create
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceAccountCreatedXO"
+          description: Service account created; token returned exactly once
+        "400":
+          description: "Validation error: invalid name, missing required field, or\
+            \ unknown roleId"
+        "403":
+          description: Insufficient permissions — requires nexus:service-accounts:create;
+            or roleId is not assignable by the caller
+      summary: Create a new service account token
+      tags:
+      - "Security management: service account tokens"
+  /v1/security/service-account-tokens/{id}:
+    delete:
+      operationId: deleteSecurityServiceAccountTokens
+      parameters:
+      - description: Service account id
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Service account deleted
+        "403":
+          description: Insufficient permissions — requires nexus:service-accounts:delete
+        "404":
+          description: Service account not found
+      summary: Hard-delete a service account and its associated token
+      tags:
+      - "Security management: service account tokens"
   /v1/security/ssl:
     get:
       operationId: listSecuritySsl
@@ -11614,16 +12272,16 @@ paths:
       - "Security management: user tokens"
   /v1/security/user-tokens/tokens:
     get:
-      description: "Without 'namecode': lists all tokens with optional realm/userId\
+      description: "Without 'nameCode': lists all tokens with optional realm/userId\
         \ filters and pagination. Returns metadata only — passCode is never returned.\
-        \ With 'namecode': switches to single-token lookup mode. Returns a single\
+        \ With 'nameCode': switches to single-token lookup mode. Returns a single\
         \ UserTokenXO (200) if the nameCode exists (expired tokens included), or 404\
         \ if not found. The userId, includeExpired, skip, and limit parameters are\
         \ ignored in lookup mode."
       operationId: listSecurityUserTokensTokens
       parameters:
       - description: Filter by realm (optional). Also acts as a realm constraint in
-          namecode lookup mode.
+          nameCode lookup mode.
         explode: true
         in: query
         name: realm
@@ -11631,7 +12289,7 @@ paths:
         schema:
           type: string
         style: form
-      - description: Filter by user ID (optional). Ignored when 'namecode' is provided.
+      - description: Filter by user ID (optional). Ignored when 'nameCode' is provided.
         explode: true
         in: query
         name: userId
@@ -11644,13 +12302,13 @@ paths:
           \ always included in lookup results."
         explode: true
         in: query
-        name: namecode
+        name: nameCode
         required: false
         schema:
           type: string
         style: form
       - description: "Include expired tokens in list results (default: false). Ignored\
-          \ in namecode lookup mode — expired tokens are always included."
+          \ in nameCode lookup mode — expired tokens are always included."
         explode: true
         in: query
         name: includeExpired
@@ -11684,8 +12342,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/listSecurityUserTokensTokens_200_response"
-          description: Success. In list mode (no 'namecode' param) returns UserTokenListXO.
-            In lookup mode ('namecode' present) returns a single UserTokenXO.
+          description: Success. In list mode (no 'nameCode' param) returns UserTokenListXO.
+            In lookup mode ('nameCode' present) returns a single UserTokenXO.
         "400":
           description: "Invalid request parameters, or user token capability is disabled."
         "403":
@@ -11695,11 +12353,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SimpleApiResponse"
-          description: No user token found with the given namecode. Only returned
-            when 'namecode' is provided.
+          description: No user token found with the given nameCode. Only returned
+            when 'nameCode' is provided.
         "500":
           description: Unexpected server error. Please try again later.
-      summary: List user tokens or look up a token owner by namecode
+      summary: List user tokens or look up a token owner by nameCode
       tags:
       - "Security management: user tokens"
   /v1/security/users:
@@ -11756,7 +12414,7 @@ paths:
                 $ref: "#/components/schemas/ApiUser"
           description: User created
         "400":
-          description: Password was not supplied in the body of the request
+          description: Invalid user data supplied
         "403":
           description: The user does not have permission to perform the operation.
       summary: Create a new user in the default source.
@@ -11856,11 +12514,71 @@ paths:
       summary: Change a user's password.
       tags:
       - "Security management: users"
+  /v1/security/users/{userId}/{realm}/format-tokens/{format}:
+    delete:
+      description: "Removes only the token of the given format, so that clients using\
+        \ it are rejected immediately and a new token is issued the next time the\
+        \ user requests one for that format. The user token, the tokens of other formats\
+        \ and other API keys, such as service-account tokens, are not affected. Succeeds\
+        \ whether or not the user holds a token of that format. Allowed formats: conan,\
+        \ docker, huggingface, npm, nuget, oci, terraform. The format is not case\
+        \ sensitive. To reset all tokens at once use DELETE /user-token-reset."
+      operationId: deleteSecurityUsersFormatTokens
+      parameters:
+      - description: The userId of the user to reset the token for
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: "The ID of the authentication realm the user signs in with, for\
+          \ example NexusAuthenticatingRealm for local users or LdapRealm for LDAP\
+          \ users. The ID is not case sensitive and the realm must be active. The\
+          \ name of the user source, such as default for local users or LDAP, is also\
+          \ accepted and is mapped to the authentication realm of that source. Anything\
+          \ else is refused."
+        explode: false
+        in: path
+        name: realm
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: "The format whose token is reset: conan, docker, huggingface,\
+          \ npm, nuget, oci or terraform"
+        explode: false
+        in: path
+        name: format
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Format token successfully reset
+        "400":
+          description: User tokens are not enabled
+        "403":
+          description: Insufficient permissions to reset the token
+        "404":
+          description: User not found
+        "422":
+          description: "Unknown realm or user source, or unsupported format"
+      summary: Reset the token of a single format for the given user.
+      tags:
+      - "Security management: users"
   /v1/security/users/{userId}/{realm}/user-token:
     delete:
-      description: Deletes the user token for the specified user. Both userId and
-        realm are required parameters. The token will be invalidated immediately and
-        can no longer be used.
+      description: "Removes only the user token of the given user in the given realm,\
+        \ so that it can no longer be used. Format tokens (npm, Docker, OCI, Conan,\
+        \ Hugging Face, Terraform, NuGet) and other API keys, such as service-account\
+        \ tokens, are not affected. Fails with 404 if the user has no user token in\
+        \ the realm. The user gets a new user token the next time they access their\
+        \ own user token, or one can be created with POST /user-token. To revoke the\
+        \ format tokens as well, use DELETE /user-token-reset. To revoke the token\
+        \ of a single format, use DELETE /format-tokens/{format}."
       operationId: deleteSecurityUsersUserToken
       parameters:
       - description: The userId of the user to delete the token for
@@ -11871,7 +12589,12 @@ paths:
         schema:
           type: string
         style: simple
-      - description: The realm of the user to delete the token for
+      - description: "The ID of the authentication realm the user signs in with, for\
+          \ example NexusAuthenticatingRealm for local users or LdapRealm for LDAP\
+          \ users. The ID is not case sensitive and the realm must be active. The\
+          \ name of the user source, such as default for local users or LDAP, is also\
+          \ accepted and is mapped to the authentication realm of that source. Anything\
+          \ else is refused."
         explode: false
         in: path
         name: realm
@@ -11887,12 +12610,12 @@ paths:
         "403":
           description: Insufficient permissions to delete user token
         "404":
-          description: User not found in realm or token not found
+          description: "User not found, or the user has no user token in the realm"
         "422":
-          description: Invalid realm
+          description: Unknown realm or user source
         "500":
           description: Unexpected server error
-      summary: Delete the user token for the given user.
+      summary: Delete only the user token for the given user.
       tags:
       - "Security management: users"
     get:
@@ -11908,7 +12631,12 @@ paths:
         schema:
           type: string
         style: simple
-      - description: The realm of the user to get the token for
+      - description: "The ID of the authentication realm the user signs in with, for\
+          \ example NexusAuthenticatingRealm for local users or LdapRealm for LDAP\
+          \ users. The ID is not case sensitive and the realm must be active. The\
+          \ name of the user source, such as default for local users or LDAP, is also\
+          \ accepted and is mapped to the authentication realm of that source. Anything\
+          \ else is refused."
         explode: false
         in: path
         name: realm
@@ -11928,17 +12656,19 @@ paths:
         "403":
           description: Insufficient permissions to view user token
         "404":
-          description: User not found in realm or token not found
+          description: "User not found, or the user has no user token in the realm"
         "422":
-          description: Invalid realm
+          description: Unknown realm or user source
         "500":
           description: Unexpected server error
       summary: Get user token metadata for the given user.
       tags:
       - "Security management: users"
     post:
-      description: Creates a new user token for the specified user. Both userId and
-        realm are required parameters.
+      description: "Creates a new user token for the specified user in the given realm.\
+        \ Fails with 409 if the user already has a user token in the realm; delete\
+        \ or reset it first. The response includes the passCode, which GET /user-token\
+        \ never returns."
       operationId: createSecurityUsersUserToken
       parameters:
       - description: The userId of the user to create the token for
@@ -11949,7 +12679,12 @@ paths:
         schema:
           type: string
         style: simple
-      - description: The realm of the user to create the token for
+      - description: "The ID of the authentication realm the user signs in with, for\
+          \ example NexusAuthenticatingRealm for local users or LdapRealm for LDAP\
+          \ users. The ID is not case sensitive and the realm must be active. The\
+          \ name of the user source, such as default for local users or LDAP, is also\
+          \ accepted and is mapped to the authentication realm of that source. Anything\
+          \ else is refused."
         explode: false
         in: path
         name: realm
@@ -11969,11 +12704,11 @@ paths:
         "403":
           description: Insufficient permissions to create user token
         "404":
-          description: User not found in realm
+          description: User not found
         "409":
           description: User token already exists for this user and realm
         "422":
-          description: Invalid realm
+          description: Unknown realm or user source
         "500":
           description: Unexpected server error
       summary: Create a user token for the given user.
@@ -11981,10 +12716,14 @@ paths:
       - "Security management: users"
   /v1/security/users/{userId}/{realm}/user-token-reset:
     delete:
-      deprecated: true
-      description: "Resetting the user token will invalidate the current token and\
-        \ force a new token to be created the next time it is accessed. This endpoint\
-        \ is deprecated, use DELETE /user-token instead."
+      description: "Removes the user token and the format tokens (npm, Docker, OCI,\
+        \ Conan, Hugging Face, Terraform, NuGet) of the given user in the given realm,\
+        \ so that clients using any of them are rejected. Other API keys, such as\
+        \ service-account tokens, are not affected. Succeeds even if the user holds\
+        \ no tokens. The user gets a new user token the next time they access their\
+        \ own user token, or one can be created with POST /user-token. To remove only\
+        \ the user token, use DELETE /user-token. To revoke the token of a single\
+        \ format, use DELETE /format-tokens/{format}."
       operationId: deleteSecurityUsersUserTokenReset
       parameters:
       - description: The userId of the user to reset the token for
@@ -11995,7 +12734,12 @@ paths:
         schema:
           type: string
         style: simple
-      - description: The realm of the user to reset the token for
+      - description: "The ID of the authentication realm the user signs in with, for\
+          \ example NexusAuthenticatingRealm for local users or LdapRealm for LDAP\
+          \ users. The ID is not case sensitive and the realm must be active. The\
+          \ name of the user source, such as default for local users or LDAP, is also\
+          \ accepted and is mapped to the authentication realm of that source. Anything\
+          \ else is refused."
         explode: false
         in: path
         name: realm
@@ -12005,7 +12749,7 @@ paths:
         style: simple
       responses:
         "204":
-          description: User token successfully reset
+          description: User token and format tokens successfully reset
         "400":
           description: User tokens are not enabled
         "403":
@@ -12013,8 +12757,8 @@ paths:
         "404":
           description: User not found
         "422":
-          description: Invalid realm
-      summary: Reset the user token for the given user.
+          description: Unknown realm or user source
+      summary: Reset the user token and all format tokens for the given user.
       tags:
       - "Security management: users"
   /v1/staging/delete:
@@ -12481,6 +13225,22 @@ paths:
         explode: true
         in: query
         name: oci.contentDigest
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
         required: false
         schema:
           type: string
@@ -13123,6 +13883,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
+        required: false
+        schema:
+          type: string
+        style: form
       - description: p2 plugin name
         explode: true
         in: query
@@ -13430,6 +14206,41 @@ paths:
       summary: Upload a new license file.
       tags:
       - Product licensing
+  /v1/system/mandatory-telemetry-acknowledgement:
+    get:
+      operationId: listSystemMandatoryTelemetryAcknowledgement
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MandatoryTelemetryAcknowledgementStatus"
+          description: Successful response
+        "403":
+          description: Insufficient permissions to get the mandatory telemetry acknowledgement
+      summary: Get the mandatory telemetry acknowledgement record
+      tags:
+      - Mandatory Telemetry Acknowledgement
+    post:
+      description: Records that an administrator has acknowledged the mandatory telemetry
+        requirement
+      operationId: createSystemMandatoryTelemetryAcknowledgement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MandatoryTelemetryAcknowledgementStatus"
+      responses:
+        "204":
+          description: Acknowledgement recorded
+        "400":
+          description: Acknowledgement was not true
+        "403":
+          description: Insufficient permissions to record the mandatory telemetry
+            acknowledgement
+      summary: Record mandatory telemetry acknowledgement
+      tags:
+      - Mandatory Telemetry Acknowledgement
   /v1/system/node:
     delete:
       operationId: deleteSystemNode
@@ -13981,6 +14792,22 @@ paths:
         explode: true
         in: query
         name: oci.contentDigest
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
         required: false
         schema:
           type: string
@@ -14622,6 +15449,22 @@ paths:
         schema:
           type: string
         style: form
+      - description: Open VSX extension publisher
+        explode: true
+        in: query
+        name: openvsx.publisher
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Open VSX extension target platform
+        explode: true
+        in: query
+        name: openvsx.targetPlatform
+        required: false
+        schema:
+          type: string
+        style: form
       - description: p2 plugin name
         explode: true
         in: query
@@ -15036,6 +15879,273 @@ paths:
       summary: Update an existing task
       tags:
       - Tasks
+  /v1/trash/browse-all:
+    get:
+      operationId: listTrashBrowseAll
+      parameters:
+      - explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          format: int32
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          format: int32
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: sort
+        required: false
+        schema:
+          default: deletedOn:desc
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: entityType
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: format
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: deletedBy
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: repositoryId
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashedEntityPageXO"
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/bulk-purge:
+    post:
+      operationId: createTrashBulkPurge
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkActionRequestXO"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkActionResponseXO"
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/bulk-restore:
+    post:
+      operationId: createTrashBulkRestore
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkActionRequestXO"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkActionResponseXO"
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/{entityType}:
+    get:
+      operationId: listTrashByEntityType
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          format: int32
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/TrashedEntityXO"
+                type: array
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/{entityType}/count:
+    get:
+      operationId: getTrashCount
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                format: int32
+                type: integer
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/{entityType}/{identifier}:
+    delete:
+      operationId: deleteTrash
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: identifier
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      tags:
+      - Trash
+    get:
+      operationId: getTrash
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: identifier
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashedEntityXO"
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/{entityType}/{identifier}/purge:
+    delete:
+      operationId: deleteTrashPurge
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: identifier
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      tags:
+      - Trash
+  /v1/trash/{entityType}/{identifier}/restore:
+    post:
+      operationId: createTrashRestore
+      parameters:
+      - explode: false
+        in: path
+        name: entityType
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: identifier
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: successful operation
+      tags:
+      - Trash
   /v1/usage-history:
     get:
       description: Returns historical usage metrics for the specified metric type
@@ -16148,10 +17258,15 @@ components:
         notifyEmail: notifyEmail
       properties:
         algorithmForDecryption:
-          description: Optional - The algorithm to be used to decrypt the principals
+          description: "Optional - The algorithm to be used to decrypt the principals.\
+            \ Defaults to the current secrets algorithm (nexus.security.secrets.algorithm.target,\
+            \ PBKDF2WithHmacSHA256 if not set)"
           type: string
         iterationsForDecryption:
-          description: Optional - The iterations to be used to decrypt the principals
+          description: "Optional - The iterations to be used to decrypt the principals.\
+            \ Defaults to the current secrets iterations (nexus.security.secrets.iterations.target,\
+            \ 10000 if not set) when the algorithm is the current secrets algorithm,\
+            \ otherwise to that algorithm's default"
           format: int32
           type: integer
         notifyEmail:
@@ -17710,6 +18825,68 @@ components:
       - text
       - type
       type: object
+    BulkActionItemXO:
+      example:
+        identifier: identifier
+        entityType: entityType
+      properties:
+        entityType:
+          type: string
+        identifier:
+          type: string
+      type: object
+    BulkActionRequestXO:
+      example:
+        items:
+        - identifier: identifier
+          entityType: entityType
+        - identifier: identifier
+          entityType: entityType
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/BulkActionItemXO"
+          type: array
+      type: object
+    BulkActionResponseXO:
+      example:
+        failed:
+        - identifier: identifier
+          entityType: entityType
+          error: error
+        - identifier: identifier
+          entityType: entityType
+          error: error
+        successful:
+        - identifier: identifier
+          entityType: entityType
+          error: error
+        - identifier: identifier
+          entityType: entityType
+          error: error
+      properties:
+        failed:
+          items:
+            $ref: "#/components/schemas/BulkActionResultXO"
+          type: array
+        successful:
+          items:
+            $ref: "#/components/schemas/BulkActionResultXO"
+          type: array
+      type: object
+    BulkActionResultXO:
+      example:
+        identifier: identifier
+        entityType: entityType
+        error: error
+      properties:
+        entityType:
+          type: string
+        error:
+          type: string
+        identifier:
+          type: string
+      type: object
     BulkUploadRequest:
       example:
         csvContent: csvContent
@@ -17855,6 +19032,7 @@ components:
           initialValue: initialValue
           maximumValue: maximumValue
         id: id
+        requiresSettingsUpdate: true
       properties:
         about:
           description: Description of the capability type
@@ -17870,6 +19048,11 @@ components:
         name:
           description: Display name of the capability type
           type: string
+        requiresSettingsUpdate:
+          description: Whether managing a capability of this type additionally requires
+            the nexus:settings:update permission because it activates or configures
+            a security realm
+          type: boolean
       type: object
     CargoAttributes:
       example:
@@ -18005,6 +19188,8 @@ components:
           strictContentTypeValidation: true
           writePolicy: ALLOW_ONCE
           blobStoreName: default
+        cargo:
+          requireAuthentication: false
         type: hosted
         url: url
     CargoHostedRepositoryApiRequest:
@@ -18021,7 +19206,11 @@ components:
           strictContentTypeValidation: true
           writePolicy: ALLOW_ONCE
           blobStoreName: default
+        cargo:
+          requireAuthentication: false
       properties:
+        cargo:
+          $ref: "#/components/schemas/CargoAttributes"
         cleanup:
           $ref: "#/components/schemas/CleanupPolicyAttributes"
         component:
@@ -19355,7 +20544,7 @@ components:
         firewall:
           $ref: "#/components/schemas/FirewallAttributes"
         httpClient:
-          $ref: "#/components/schemas/HttpClientAttributes"
+          $ref: "#/components/schemas/HttpClientAttributesWithPreemptiveAuth"
         name:
           description: A unique identifier for this repository
           example: internal
@@ -19377,7 +20566,6 @@ components:
         storage:
           $ref: "#/components/schemas/StorageAttributes"
       required:
-      - httpClient
       - name
       - negativeCache
       - online
@@ -20101,7 +21289,6 @@ components:
         blobStoreName:
           description: Blob store used to store repository contents
           example: default
-          minLength: 1
           type: string
         latestPolicy:
           description: Whether to allow redeploying the 'latest' tag but defer to
@@ -20170,6 +21357,7 @@ components:
         dockerProxy:
           indexType: HUB
           cacheForeignLayers: true
+          layerDownloadTimeoutMinutes: 10
           ecrAuth:
             accessKeyId: accessKeyId
             secretAccessKey: secretAccessKey
@@ -20252,6 +21440,7 @@ components:
       example:
         indexType: HUB
         cacheForeignLayers: true
+        layerDownloadTimeoutMinutes: 10
         ecrAuth:
           accessKeyId: accessKeyId
           secretAccessKey: secretAccessKey
@@ -20290,6 +21479,14 @@ components:
         indexUrl:
           description: Url of Docker Index to use
           type: string
+        layerDownloadTimeoutMinutes:
+          description: Maximum time to wait for each container image layer to download
+            during Firewall scanning (minutes)
+          example: 10
+          format: int32
+          maximum: 1440
+          minimum: 1
+          type: integer
       required:
       - indexType
       type: object
@@ -20327,6 +21524,7 @@ components:
         dockerProxy:
           indexType: HUB
           cacheForeignLayers: true
+          layerDownloadTimeoutMinutes: 10
           ecrAuth:
             accessKeyId: accessKeyId
             secretAccessKey: secretAccessKey
@@ -20562,6 +21760,19 @@ components:
       required:
       - path
       type: object
+    FilterInfo:
+      example:
+        search: search
+        format: format
+        monitoring: monitoring
+      properties:
+        format:
+          type: string
+        monitoring:
+          type: string
+        search:
+          type: string
+      type: object
     FirewallAttributes:
       example:
         mode: QUARANTINE
@@ -20782,6 +21993,7 @@ components:
         blobCount: 6
         availableSpaceInBytes: 0
         name: name
+        globalDistributionEnabled: true
         type: type
       properties:
         availableSpaceInBytes:
@@ -20790,6 +22002,8 @@ components:
         blobCount:
           format: int64
           type: integer
+        globalDistributionEnabled:
+          type: boolean
         name:
           type: string
         softQuota:
@@ -20872,6 +22086,142 @@ components:
       - name
       - online
       - storage
+      type: object
+    GlobalEvaluationSettingsXO:
+      example:
+        activityTimeFrame: 30
+        monitoredRepoCount: 42
+        totalRepoCount: 100
+        artifactLatestVersions: 5
+        numberOfCustomRepositories: 2
+        autoEnrollNewRepos: false
+        policyEvaluationStage: RELEASE
+      properties:
+        activityTimeFrame:
+          description: Number of days to look back for activity
+          example: 30
+          format: int32
+          minimum: 1
+          type: integer
+        artifactLatestVersions:
+          description: Number of latest versions to evaluate per artifact
+          example: 5
+          format: int32
+          minimum: 1
+          type: integer
+        autoEnrollNewRepos:
+          description: Whether to automatically enroll new repositories for monitoring
+          example: false
+          type: boolean
+        monitoredRepoCount:
+          description: Number of repositories currently being monitored
+          example: 42
+          format: int32
+          readOnly: true
+          type: integer
+        numberOfCustomRepositories:
+          description: Number of repositories with custom evaluation settings overrides
+          example: 2
+          format: int32
+          readOnly: true
+          type: integer
+        policyEvaluationStage:
+          description: Policy evaluation stage
+          enum:
+          - BUILD
+          - STAGE_RELEASE
+          - RELEASE
+          - OPERATE
+          example: RELEASE
+          pattern: ^(BUILD|STAGE_RELEASE|RELEASE|OPERATE)$
+          type: string
+        totalRepoCount:
+          description: Total number of repositories in the system
+          example: 100
+          format: int32
+          readOnly: true
+          type: integer
+      required:
+      - activityTimeFrame
+      - artifactLatestVersions
+      - policyEvaluationStage
+      type: object
+    GlobalSettingsWithRepositoriesResponseXO:
+      example:
+        success: true
+        errorCode: 500
+        message: Global settings updated successfully
+      properties:
+        errorCode:
+          description: Error code (only present on failure)
+          example: 500
+          format: int32
+          type: integer
+        message:
+          description: Response message
+          example: Global settings updated successfully
+          type: string
+        success:
+          description: Success status
+          example: true
+          type: boolean
+      type: object
+    GlobalSettingsWithRepositoriesXO:
+      example:
+        activityTimeFrame: 30
+        repositoryIds:
+        - uuid1
+        - uuid2
+        - uuid3
+        artifactLatestVersions: 5
+        autoEnrollNewRepos: false
+        policyEvaluationStage: RELEASE
+      properties:
+        activityTimeFrame:
+          description: Number of days to look back for activity
+          example: 30
+          format: int32
+          minimum: 1
+          type: integer
+        artifactLatestVersions:
+          description: Number of latest versions to evaluate per artifact
+          example: 5
+          format: int32
+          minimum: 1
+          type: integer
+        autoEnrollNewRepos:
+          description: Whether to automatically enroll new repositories for monitoring
+          example: false
+          type: boolean
+        policyEvaluationStage:
+          description: Policy evaluation stage
+          enum:
+          - BUILD
+          - STAGE_RELEASE
+          - RELEASE
+          - OPERATE
+          example: RELEASE
+          pattern: ^(BUILD|STAGE_RELEASE|RELEASE|OPERATE)$
+          type: string
+        repositoryIds:
+          description: List of repository IDs to enable monitoring for
+          example:
+          - uuid1
+          - uuid2
+          - uuid3
+          items:
+            description: List of repository IDs to enable monitoring for
+            example: "[\"uuid1\",\"uuid2\",\"uuid3\"]"
+            type: string
+          maxItems: 5000
+          minItems: 1
+          type: array
+      required:
+      - activityTimeFrame
+      - artifactLatestVersions
+      - autoEnrollNewRepos
+      - policyEvaluationStage
+      - repositoryIds
       type: object
     GolangGroupApiRepository:
       allOf:
@@ -21758,7 +23108,6 @@ components:
         blobStoreName:
           description: Blob store used to store repository contents
           example: default
-          minLength: 1
           type: string
         strictContentTypeValidation:
           description: Whether to validate uploaded content's MIME type appropriate
@@ -22064,6 +23413,7 @@ components:
           - xetTransferHostAllowList
           - xetTransferHostAllowList
           xetCasUrlOrDefault: xetCasUrlOrDefault
+          enabled: true
           xetCasUrl: xetCasUrl
         format: huggingface
         storage:
@@ -22132,6 +23482,7 @@ components:
           - xetTransferHostAllowList
           - xetTransferHostAllowList
           xetCasUrlOrDefault: xetCasUrlOrDefault
+          enabled: true
           xetCasUrl: xetCasUrl
         name: internal
         online: true
@@ -22185,11 +23536,15 @@ components:
         - xetTransferHostAllowList
         - xetTransferHostAllowList
         xetCasUrlOrDefault: xetCasUrlOrDefault
+        enabled: true
         xetCasUrl: xetCasUrl
       properties:
+        enabled:
+          type: boolean
         xetCasUrl:
           type: string
         xetCasUrlOrDefault:
+          readOnly: true
           type: string
         xetTransferHostAllowList:
           items:
@@ -22198,6 +23553,7 @@ components:
         xetTransferHostAllowListOrDefault:
           items:
             type: string
+          readOnly: true
           type: array
       type: object
     InputStream:
@@ -22205,6 +23561,8 @@ components:
       type: string
     InstanceConfigurationXO:
       example:
+        flags:
+          key: flags
         configurationXOs:
         - configurationTypeId: configurationTypeId
         - configurationTypeId: configurationTypeId
@@ -22213,6 +23571,11 @@ components:
           items:
             $ref: "#/components/schemas/ConfigurationXO"
           type: array
+        flags:
+          additionalProperties:
+            type: string
+          type: object
+          writeOnly: true
       type: object
     IpAllowListEntriesPageXO:
       description: Paginated list of IP Allow List entries
@@ -22322,9 +23685,9 @@ components:
         ipv4AddressesCovered: 257
       properties:
         effectiveMode:
-          description: Effective mode after applying forceDisable and feature flag
-            overrides. May differ from 'mode' when the feature is force-disabled or
-            the feature flag is off.
+          description: "The mode currently being applied. May differ from 'mode' when\
+            \ the feature is force-disabled, or when the mode is ENFORCE with an empty\
+            \ allow list (which is not enforced, as it would deny all requests)."
           enum:
           - DISABLED
           - MONITOR
@@ -22686,6 +24049,15 @@ components:
         totalCount:
           format: int64
           type: integer
+      type: object
+    MandatoryTelemetryAcknowledgementStatus:
+      example:
+        acknowledgement: true
+      properties:
+        acknowledgement:
+          description: Whether an administrator has acknowledged that telemetry is
+            mandatory
+          type: boolean
       type: object
     MavenAttributes:
       example:
@@ -23101,6 +24473,18 @@ components:
         nodeId:
           type: string
       type: object
+    NpmAttributes:
+      deprecated: true
+      description: Deprecated legacy npm PCCS settings. Use the firewall block instead.
+      example:
+        removeQuarantinedVersions: true
+      properties:
+        removeQuarantinedVersions:
+          deprecated: true
+          description: Deprecated legacy PCCS toggle. On responses this is derived
+            from firewall.mode (true when PCCS). Use firewall.mode instead.
+          type: boolean
+      type: object
     NpmGroupRepositoryApiRequest:
       example:
         name: internal
@@ -23231,6 +24615,8 @@ components:
           timeToLive: 1440
           enabled: true
         format: npm
+        npm:
+          removeQuarantinedVersions: true
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -23271,6 +24657,8 @@ components:
           type: string
         negativeCache:
           $ref: "#/components/schemas/NegativeCacheAttributes"
+        npm:
+          $ref: "#/components/schemas/NpmAttributes"
         online:
           description: Whether this repository accepts incoming requests
           example: true
@@ -23341,9 +24729,10 @@ components:
           - policyNames
         firewall:
           mode: QUARANTINE
-        routingRule: routingRule
         name: internal
         online: true
+        npm:
+          removeQuarantinedVersions: true
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -23363,6 +24752,8 @@ components:
           type: string
         negativeCache:
           $ref: "#/components/schemas/NegativeCacheAttributes"
+        npm:
+          $ref: "#/components/schemas/NpmAttributes"
         online:
           description: Whether this repository accepts incoming requests
           example: true
@@ -23371,9 +24762,6 @@ components:
           $ref: "#/components/schemas/ProxyAttributes"
         replication:
           $ref: "#/components/schemas/ReplicationAttributes"
-        routingRule:
-          type: string
-          writeOnly: true
         routingRuleName:
           type: string
         storage:
@@ -23813,6 +25201,56 @@ components:
       required:
       - idpJwsAlgorithm
       - usernameClaim
+      type: object
+    OAuth2UserXO:
+      example:
+        firstName: firstName
+        lastName: lastName
+        emailAddress: emailAddress
+        roles:
+        - roles
+        - roles
+        userId: userId
+        status: active
+      properties:
+        emailAddress:
+          description: The email address of the OAuth2 user
+          format: email
+          maxLength: 200
+          minLength: 0
+          type: string
+        firstName:
+          description: The first name of the OAuth2 user
+          maxLength: 200
+          minLength: 0
+          type: string
+        lastName:
+          description: The last name of the OAuth2 user
+          maxLength: 200
+          minLength: 0
+          type: string
+        roles:
+          description: The roles assigned to the OAuth2 user
+          items:
+            description: The roles assigned to the OAuth2 user
+            type: string
+          type: array
+          uniqueItems: true
+        status:
+          description: "The status of the OAuth2 user. One of: active, locked, disabled"
+          enum:
+          - active
+          - locked
+          - disabled
+          type: string
+        userId:
+          description: The userid for the OAuth2 user
+          maxLength: 200
+          minLength: 0
+          type: string
+      required:
+      - status
+      - userId
       type: object
     OciAttributes:
       example:
@@ -24452,9 +25890,13 @@ components:
           items:
             type: object
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageAssetXO:
       example:
+        total: 6
         items:
         - registryUrl: registryUrl
           blobCreated: 2000-01-23T04:56:07.000+00:00
@@ -24502,9 +25944,13 @@ components:
           items:
             $ref: "#/components/schemas/AssetXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageComponentXO:
       example:
+        total: 0
         items:
         - extraJsonAttributes:
             key: "{}"
@@ -24614,9 +26060,13 @@ components:
           items:
             $ref: "#/components/schemas/ComponentXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageReconcilePlanDetailsXO:
       example:
+        total: 1
         items:
         - path: path
           reason: reason
@@ -24646,9 +26096,13 @@ components:
           items:
             $ref: "#/components/schemas/ReconcilePlanDetailsXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageReconcilePlanXO:
       example:
+        total: 6
         items:
         - configuration:
             key: configuration
@@ -24674,6 +26128,9 @@ components:
           items:
             $ref: "#/components/schemas/ReconcilePlanXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageSamlUserXO:
       properties:
@@ -24683,9 +26140,13 @@ components:
           items:
             $ref: "#/components/schemas/SamlUserXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageTagXO:
       example:
+        total: 0
         items:
         - lastUpdated: 2000-01-23T04:56:07.000+00:00
           name: name
@@ -24705,9 +26166,13 @@ components:
           items:
             $ref: "#/components/schemas/TagXO"
           type: array
+        total:
+          format: int64
+          type: integer
       type: object
     PageTaskXO:
       example:
+        total: 0
         items:
         - alertEmail: admin@example.com
           lastRun: 2000-01-23T04:56:07.000+00:00
@@ -24759,6 +26224,147 @@ components:
           items:
             $ref: "#/components/schemas/TaskXO"
           type: array
+        total:
+          format: int64
+          type: integer
+      type: object
+    PaginationInfo:
+      example:
+        selectedCount: 2
+        totalItems: 7
+        unselectedCount: 3
+        totalPages: 9
+        hasPrevious: true
+        pageSize: 5
+        hasNext: true
+        page: 5
+      properties:
+        hasNext:
+          type: boolean
+        hasPrevious:
+          type: boolean
+        page:
+          format: int32
+          type: integer
+        pageSize:
+          format: int32
+          type: integer
+        selectedCount:
+          format: int32
+          type: integer
+        totalItems:
+          format: int32
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+        unselectedCount:
+          format: int32
+          type: integer
+      type: object
+    PatchGlobalSettingsAndRepositoriesRequestXO:
+      description: PatchGlobalSettingsAndRepositoriesRequest
+      example:
+        activityTimeFrame: 30
+        artifactLatestVersions: 5
+        removeRepositoryIds:
+        - 550e8400-e29b-41d4-a716-446655440001
+        addRepositoryIds:
+        - 550e8400-e29b-41d4-a716-446655440000
+        autoEnrollNewRepos: false
+        policyEvaluationStage: RELEASE
+      properties:
+        activityTimeFrame:
+          description: Activity time frame in days (optional)
+          example: 30
+          format: int32
+          minimum: 1
+          type: integer
+        addRepositoryIds:
+          description: Repository IDs to add to monitoring (optional)
+          example:
+          - 550e8400-e29b-41d4-a716-446655440000
+          items:
+            description: Repository IDs to add to monitoring (optional)
+            example: "[\"550e8400-e29b-41d4-a716-446655440000\"]"
+            type: string
+          maxItems: 500
+          minItems: 0
+          type: array
+        artifactLatestVersions:
+          description: Number of latest artifact versions to track (optional)
+          example: 5
+          format: int32
+          minimum: 1
+          type: integer
+        autoEnrollNewRepos:
+          description: Enable auto-enrollment for new hosted repositories (optional)
+          example: false
+          type: boolean
+        policyEvaluationStage:
+          description: Policy evaluation stage (optional)
+          enum:
+          - BUILD
+          - STAGE_RELEASE
+          - RELEASE
+          - OPERATE
+          example: RELEASE
+          type: string
+        removeRepositoryIds:
+          description: Repository IDs to remove from monitoring (optional)
+          example:
+          - 550e8400-e29b-41d4-a716-446655440001
+          items:
+            description: Repository IDs to remove from monitoring (optional)
+            example: "[\"550e8400-e29b-41d4-a716-446655440001\"]"
+            type: string
+          maxItems: 500
+          minItems: 0
+          type: array
+      type: object
+    PatchGlobalSettingsAndRepositoriesResponseXO:
+      description: PatchGlobalSettingsAndRepositoriesResponse
+      example:
+        settingsUpdated: true
+        success: true
+        errorMessage: At least one parameter required
+        failed:
+          "550e8400-e29b-41d4-a716-446655440000": Repository not found
+        repositoriesAdded: 2
+        repositoriesRemoved: 1
+      properties:
+        errorMessage:
+          description: Error message if operation failed
+          example: At least one parameter required
+          type: string
+        failed:
+          additionalProperties:
+            description: Map of repository IDs that failed with error messages
+            example: "{\"550e8400-e29b-41d4-a716-446655440000\":\"Repository not found\"\
+              }"
+            type: string
+          description: Map of repository IDs that failed with error messages
+          example:
+            "550e8400-e29b-41d4-a716-446655440000": Repository not found
+          type: object
+        repositoriesAdded:
+          description: Count of repositories added to monitoring
+          example: 2
+          format: int32
+          type: integer
+        repositoriesRemoved:
+          description: Count of repositories removed from monitoring
+          example: 1
+          format: int32
+          type: integer
+        settingsUpdated:
+          description: Whether global settings were updated
+          example: true
+          type: boolean
+        success:
+          description: Whether the operation succeeded
+          example: true
+          type: boolean
       type: object
     PermissionChainXo:
       description: The permission chains showing how access is granted (user -> role
@@ -25176,7 +26782,8 @@ components:
         firewall:
           mode: QUARANTINE
         pypi:
-          indexPath: /simple
+          removeQuarantinedVersions: true
+          suffix: /simple
         name: name
         online: true
       properties:
@@ -25226,10 +26833,17 @@ components:
       - url
     PyPiProxyAttributes:
       example:
-        indexPath: /simple
+        removeQuarantinedVersions: true
+        suffix: /simple
       properties:
-        indexPath:
-          description: Remote Index Path
+        removeQuarantinedVersions:
+          deprecated: true
+          description: Deprecated legacy PCCS toggle. On responses this is derived
+            from firewall.mode (true when PCCS). Use firewall.mode instead.
+          type: boolean
+        suffix:
+          description: Remote index path suffix appended to the remote URL for PyPI
+            Simple API access. Defaults to /simple when absent or empty.
           example: /simple
           type: string
       type: object
@@ -25375,7 +26989,8 @@ components:
         firewall:
           mode: QUARANTINE
         pypi:
-          indexPath: /simple
+          removeQuarantinedVersions: true
+          suffix: /simple
         name: internal
         online: true
         storage:
@@ -25695,11 +27310,7 @@ components:
       type: object
     RawAttributes:
       example:
-        forwardQueryParameters: true
         contentDisposition: ATTACHMENT
-        excludedQueryParameters:
-        - apiKey
-        - token
       properties:
         contentDisposition:
           description: Content Disposition
@@ -25708,24 +27319,6 @@ components:
           - ATTACHMENT
           example: ATTACHMENT
           type: string
-        excludedQueryParameters:
-          description: List of query parameter names to exclude from forwarding (case-insensitive).
-            Maximum 100 entries.
-          example:
-          - apiKey
-          - token
-          items:
-            description: List of query parameter names to exclude from forwarding
-              (case-insensitive). Maximum 100 entries.
-            example: "[\"apiKey\",\"token\"]"
-            type: string
-          maxItems: 100
-          minItems: 0
-          type: array
-        forwardQueryParameters:
-          description: Whether to forward query parameters to the upstream repository
-          example: true
-          type: boolean
       type: object
     RawGroupApiRepository:
       example:
@@ -25733,11 +27326,7 @@ components:
         name: name
         online: true
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -25784,11 +27373,7 @@ components:
         name: internal
         online: true
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -25832,11 +27417,7 @@ components:
         name: name
         online: true
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: ALLOW_ONCE
@@ -25886,11 +27467,7 @@ components:
         name: internal
         online: true
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: ALLOW_ONCE
@@ -25947,11 +27524,7 @@ components:
           enabled: true
         format: raw
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -26058,11 +27631,7 @@ components:
         name: internal
         online: true
         raw:
-          forwardQueryParameters: true
           contentDisposition: ATTACHMENT
-          excludedQueryParameters:
-          - apiKey
-          - token
         storage:
           strictContentTypeValidation: true
           writePolicy: allow_once
@@ -26552,6 +28121,155 @@ components:
           format: int32
           type: integer
       type: object
+    RepositoryDashboard:
+      example:
+        lastUpdated: 2000-01-23T04:56:07.000+00:00
+        size: 6
+        hasCustomConfig: true
+        format: format
+        isSelected: true
+        repositoryId: repositoryId
+        numberOfComponents: 0
+        repositoryName: repositoryName
+        selectedAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        format:
+          type: string
+        hasCustomConfig:
+          type: boolean
+        isSelected:
+          type: boolean
+        lastUpdated:
+          format: date-time
+          type: string
+        numberOfComponents:
+          format: int32
+          type: integer
+        repositoryId:
+          type: string
+        repositoryName:
+          type: string
+        selectedAt:
+          format: date-time
+          type: string
+        size:
+          format: int64
+          type: integer
+      required:
+      - format
+      - lastUpdated
+      - repositoryId
+      - repositoryName
+      type: object
+    RepositoryDashboardResponse:
+      example:
+        totalRepositories: 2
+        pagination:
+          selectedCount: 2
+          totalItems: 7
+          unselectedCount: 3
+          totalPages: 9
+          hasPrevious: true
+          pageSize: 5
+          hasNext: true
+          page: 5
+        numberOfMonitoredRepositories: 1
+        filters:
+          search: search
+          format: format
+          monitoring: monitoring
+        sort:
+          sortOrder: sortOrder
+          sortBy: sortBy
+        items:
+        - lastUpdated: 2000-01-23T04:56:07.000+00:00
+          size: 6
+          hasCustomConfig: true
+          format: format
+          isSelected: true
+          repositoryId: repositoryId
+          numberOfComponents: 0
+          repositoryName: repositoryName
+          selectedAt: 2000-01-23T04:56:07.000+00:00
+        - lastUpdated: 2000-01-23T04:56:07.000+00:00
+          size: 6
+          hasCustomConfig: true
+          format: format
+          isSelected: true
+          repositoryId: repositoryId
+          numberOfComponents: 0
+          repositoryName: repositoryName
+          selectedAt: 2000-01-23T04:56:07.000+00:00
+        globalConfigAvailable: true
+        hasSelections: true
+      properties:
+        filters:
+          $ref: "#/components/schemas/FilterInfo"
+        globalConfigAvailable:
+          type: boolean
+        hasSelections:
+          type: boolean
+        items:
+          items:
+            $ref: "#/components/schemas/RepositoryDashboard"
+          type: array
+        numberOfMonitoredRepositories:
+          format: int32
+          type: integer
+        pagination:
+          $ref: "#/components/schemas/PaginationInfo"
+        sort:
+          $ref: "#/components/schemas/SortInfo"
+        totalRepositories:
+          format: int32
+          type: integer
+      type: object
+    RepositoryEvaluationSettingsXO:
+      description: Repository evaluation settings
+      example:
+        mode: INHERIT
+        activityTimeFrame: 30
+        artifactLatestVersions: 1
+        policyEvaluationStage: build
+      properties:
+        activityTimeFrame:
+          description: Activity time frame in days (inherited from global settings
+            when mode is INHERIT)
+          example: 30
+          format: int32
+          maximum: 365
+          minimum: 1
+          type: integer
+        artifactLatestVersions:
+          description: Number of latest artifact versions to evaluate (inherited from
+            global settings when mode is INHERIT)
+          example: 1
+          format: int32
+          maximum: 100
+          minimum: 1
+          type: integer
+        mode:
+          description: Evaluation mode
+          enum:
+          - INHERIT
+          - OVERRIDE
+          - DISABLE
+          example: INHERIT
+          type: string
+        policyEvaluationStage:
+          description: Policy evaluation stage (inherited from global settings when
+            mode is INHERIT)
+          enum:
+          - build
+          - stage-release
+          - release
+          - operate
+          example: build
+          pattern: build|stage-release|release|operate
+          type: string
+      required:
+      - mode
+      type: object
     RepositoryForVersion:
       example:
         versionCount: 0
@@ -26713,9 +28431,17 @@ components:
         - matchers
         name: name
         description: description
+        includeQueryParameters: true
       properties:
         description:
           type: string
+        includeQueryParameters:
+          default: true
+          description: "Determines whether the request's query string is included\
+            \ with the path when evaluating matchers. When enabled, matchers are evaluated\
+            \ against the request path followed by its query string (for example /foo/bar?x=1).\
+            \ When disabled, only the request path is evaluated. Defaults to true."
+          type: boolean
         matchers:
           description: Regular expressions used to identify request paths that are
             allowed or blocked (depending on mode)
@@ -27120,7 +28846,7 @@ components:
             $ref: "#/components/schemas/S3BlobStoreApiFailoverBucket"
           type: array
         preSignedUrlEnabled:
-          description: Whether pre assigned URL is enabled or not.
+          description: Enables redirecting downloads to S3 pre-signed URLs. (Pro feature)
           example: true
           type: boolean
         security:
@@ -27245,6 +28971,7 @@ components:
       example:
         firstNameAttribute: firstNameAttribute
         idpMetadata: idpMetadata
+        authnRequestSigning: ALWAYS
         lastNameAttribute: lastNameAttribute
         groupsAttribute: groupsAttribute
         entityId: entityId
@@ -27253,6 +28980,18 @@ components:
         validateAssertionSignature: true
         validateResponseSignature: true
       properties:
+        authnRequestSigning:
+          description: "Whether outbound AuthnRequests are signed: ALWAYS, NEVER,\
+            \ or FOLLOW_IDP_METADATA (default for new configurations) to sign only\
+            \ when the Identity Provider metadata sets WantAuthnRequestsSigned=true.\
+            \ Omit to leave the current setting unchanged. Only disable signing after\
+            \ confirming the Identity Provider does not validate AuthnRequest signatures,\
+            \ as that setting is not published in its metadata."
+          enum:
+          - ALWAYS
+          - NEVER
+          - FOLLOW_IDP_METADATA
+          type: string
         emailAttribute:
           description: SAML attribute name for email
           type: string
@@ -27359,6 +29098,80 @@ components:
       - content
       - name
       - type
+      type: object
+    ServiceAccountCreateXO:
+      example:
+        expirationDays: 1
+        roleId: roleId
+        name: name
+        description: description
+      properties:
+        description:
+          maxLength: 256
+          minLength: 0
+          type: string
+        expirationDays:
+          format: int32
+          minimum: 1
+          type: integer
+        name:
+          maxLength: 128
+          minLength: 0
+          pattern: "^[a-zA-Z0-9_-]+$"
+          type: string
+        roleId:
+          type: string
+      required:
+      - name
+      - roleId
+      type: object
+    ServiceAccountCreatedXO:
+      example:
+        name: name
+        id: id
+        expiresAt: 2000-01-23T04:56:07.000+00:00
+        token: token
+      properties:
+        expiresAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        token:
+          type: string
+      type: object
+    ServiceAccountXO:
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        createdBy: createdBy
+        lastUsedAt: 2000-01-23T04:56:07.000+00:00
+        roleId: roleId
+        name: name
+        description: description
+        id: id
+        expiresAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        description:
+          type: string
+        expiresAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        lastUsedAt:
+          format: date-time
+          type: string
+        name:
+          type: string
+        roleId:
+          type: string
       type: object
     SimpleApiGroupDeployRepository:
       example:
@@ -27479,6 +29292,16 @@ components:
           format: int32
           type: integer
       type: object
+    SortInfo:
+      example:
+        sortOrder: sortOrder
+        sortBy: sortBy
+      properties:
+        sortBy:
+          type: string
+        sortOrder:
+          type: string
+      type: object
     SsrfProtectionConfigurationXO:
       example:
         allowedDomains:
@@ -27544,7 +29367,6 @@ components:
         blobStoreName:
           description: Blob store used to store repository contents
           example: default
-          minLength: 1
           type: string
         strictContentTypeValidation:
           description: Whether to validate uploaded content's MIME type appropriate
@@ -27814,12 +29636,73 @@ components:
       - online
       - storage
       type: object
+    SwiftHttpClientAttributes:
+      example:
+        autoBlockStatusCodes:
+        - 139
+        - 139
+        - 139
+        - 139
+        - 139
+        blocked: false
+        autoBlock: true
+        connection:
+          userAgentSuffix: userAgentSuffix
+          retries: 0
+          enableCircularRedirects: false
+          enableCookies: false
+          useTrustStore: false
+          timeout: 60
+        authentication:
+          password: password
+          bearerToken: bearerToken
+          ntlmDomain: ntlmDomain
+          type: type
+          ntlmHost: ntlmHost
+          preemptive: false
+          username: username
+      properties:
+        authentication:
+          $ref: "#/components/schemas/HttpClientConnectionAuthenticationAttributes"
+        autoBlock:
+          description: Whether to auto-block outbound connections if remote peer is
+            detected as unreachable/unresponsive
+          example: true
+          type: boolean
+        autoBlockStatusCodes:
+          description: "Only the HTTP status codes listed here trigger auto-blocking\
+            \ for this repository; any code not listed will not auto-block. When omitted,\
+            \ the Swift format default applies."
+          items:
+            description: "Only the HTTP status codes listed here trigger auto-blocking\
+              \ for this repository; any code not listed will not auto-block. When\
+              \ omitted, the Swift format default applies."
+            format: int32
+            maximum: 599
+            minimum: 100
+            type: integer
+          maxItems: 500
+          minItems: 0
+          type: array
+        blocked:
+          description: Whether to block outbound connections on the repository
+          example: false
+          type: boolean
+        connection:
+          $ref: "#/components/schemas/HttpClientConnectionAttributes"
+      type: object
     SwiftProxyApiRepository:
       example:
         replication:
           assetPathRegex: assetPathRegex
           preemptivePullEnabled: false
         httpClient:
+          autoBlockStatusCodes:
+          - 139
+          - 139
+          - 139
+          - 139
+          - 139
           blocked: false
           autoBlock: true
           connection:
@@ -27874,7 +29757,7 @@ components:
           minLength: 1
           type: string
         httpClient:
-          $ref: "#/components/schemas/HttpClientAttributes"
+          $ref: "#/components/schemas/SwiftHttpClientAttributes"
         name:
           description: A unique identifier for this repository
           example: internal
@@ -27923,6 +29806,12 @@ components:
           assetPathRegex: assetPathRegex
           preemptivePullEnabled: false
         httpClient:
+          autoBlockStatusCodes:
+          - 139
+          - 139
+          - 139
+          - 139
+          - 139
           blocked: false
           autoBlock: true
           connection:
@@ -27969,7 +29858,7 @@ components:
         firewall:
           $ref: "#/components/schemas/FirewallAttributes"
         httpClient:
-          $ref: "#/components/schemas/HttpClientAttributes"
+          $ref: "#/components/schemas/SwiftHttpClientAttributes"
         name:
           description: A unique identifier for this repository
           example: internal
@@ -28709,6 +30598,77 @@ components:
           format: int64
           type: integer
       type: object
+    TrashedEntityPageXO:
+      example:
+        total: 1
+        offset: 6
+        limit: 0
+        items:
+        - parentComponentInTrash: true
+          identifier: identifier
+          metadata:
+            key: "{}"
+          deletedByName: deletedByName
+          deletedOn: 2000-01-23T04:56:07.000+00:00
+          displayName: displayName
+          entityType: entityType
+          deletedBy: deletedBy
+        - parentComponentInTrash: true
+          identifier: identifier
+          metadata:
+            key: "{}"
+          deletedByName: deletedByName
+          deletedOn: 2000-01-23T04:56:07.000+00:00
+          displayName: displayName
+          entityType: entityType
+          deletedBy: deletedBy
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/TrashedEntityXO"
+          type: array
+        limit:
+          format: int32
+          type: integer
+        offset:
+          format: int32
+          type: integer
+        total:
+          format: int32
+          type: integer
+      type: object
+    TrashedEntityXO:
+      example:
+        parentComponentInTrash: true
+        identifier: identifier
+        metadata:
+          key: "{}"
+        deletedByName: deletedByName
+        deletedOn: 2000-01-23T04:56:07.000+00:00
+        displayName: displayName
+        entityType: entityType
+        deletedBy: deletedBy
+      properties:
+        deletedBy:
+          type: string
+        deletedByName:
+          type: string
+        deletedOn:
+          format: date-time
+          type: string
+        displayName:
+          type: string
+        entityType:
+          type: string
+        identifier:
+          type: string
+        metadata:
+          additionalProperties:
+            type: object
+          type: object
+        parentComponentInTrash:
+          type: boolean
+      type: object
     UpdateLdapServerXo:
       example:
         groupType: DYNAMIC
@@ -28908,6 +30868,46 @@ components:
       - userIdAttribute
       - userObjectClass
       - userRealNameAttribute
+      type: object
+    UpdateScheduleRequest:
+      example:
+        cronExpression: cronExpression
+      properties:
+        cronExpression:
+          type: string
+      type: object
+    UpdateSettingsRequestXO:
+      example:
+        activityTimeFrame: 30
+        artifactLatestVersions: 12
+        autoEnrollNewRepos: true
+        policyEvaluationStage: policyEvaluationStage
+      properties:
+        activityTimeFrame:
+          format: int32
+          maximum: 365
+          minimum: 1
+          type: integer
+        artifactLatestVersions:
+          format: int32
+          maximum: 20
+          minimum: 1
+          type: integer
+        autoEnrollNewRepos:
+          type: boolean
+        policyEvaluationStage:
+          pattern: ^(BUILD|STAGE_RELEASE|RELEASE|OPERATE)$
+          type: string
+      type: object
+    UpdateSettingsResponseXO:
+      example:
+        success: true
+        message: message
+      properties:
+        message:
+          type: string
+        success:
+          type: boolean
       type: object
     UpdateTaskTemplateXO:
       description: Task template for updating existing tasks (type field is immutable)
@@ -29548,7 +31548,7 @@ components:
     createComponents_request:
       properties:
         alpine.asset:
-          description: 'alpine Asset '
+          description: alpine Asset
           format: binary
           type: string
         alpine.repository:
@@ -29561,7 +31561,7 @@ components:
           description: alpine Alpine Version
           type: string
         ansiblegalaxy.asset:
-          description: 'ansiblegalaxy Asset '
+          description: ansiblegalaxy Asset
           format: binary
           type: string
         ansiblegalaxy.name:
@@ -29577,17 +31577,27 @@ components:
           description: ansiblegalaxy Version
           type: string
         apt.asset:
-          description: 'apt Asset '
+          description: apt Asset
           format: binary
           type: string
         apt.tag:
           description: apt Tag
           type: string
+        composer.asset:
+          description: composer Asset
+          format: binary
+          type: string
+        composer.tag:
+          description: composer Tag
+          type: string
+        composer.version:
+          description: composer Version
+          type: string
         conda.arch:
           description: conda Architecture
           type: string
         conda.asset:
-          description: 'conda Asset '
+          description: conda Asset
           format: binary
           type: string
         conda.build:
@@ -29603,7 +31613,7 @@ components:
           description: conda Version
           type: string
         go.asset:
-          description: 'go Asset '
+          description: go Asset
           format: binary
           type: string
         go.tag:
@@ -29613,7 +31623,7 @@ components:
           description: go Version
           type: string
         helm.asset:
-          description: 'helm Asset '
+          description: helm Asset
           format: binary
           type: string
         helm.tag:
@@ -29668,21 +31678,21 @@ components:
           description: maven2 Version
           type: string
         npm.asset:
-          description: 'npm Asset '
+          description: npm Asset
           format: binary
           type: string
         npm.tag:
           description: npm Tag
           type: string
         nuget.asset:
-          description: 'nuget Asset '
+          description: nuget Asset
           format: binary
           type: string
         nuget.tag:
           description: nuget Tag
           type: string
         pub.asset:
-          description: 'pub Asset '
+          description: pub Asset
           format: binary
           type: string
         pub.name:
@@ -29695,18 +31705,18 @@ components:
           description: pub Version
           type: string
         pypi.asset:
-          description: 'pypi Asset '
+          description: pypi Asset
           format: binary
           type: string
         pypi.tag:
           description: pypi Tag
           type: string
         r.asset:
-          description: 'r Asset '
+          description: r Asset
           format: binary
           type: string
         r.asset.pathId:
-          description: r Asset  Package Path
+          description: r Asset Package Path
           type: string
         r.tag:
           description: r Tag
@@ -29739,14 +31749,14 @@ components:
           description: raw Tag
           type: string
         rubygems.asset:
-          description: 'rubygems Asset '
+          description: rubygems Asset
           format: binary
           type: string
         rubygems.tag:
           description: rubygems Tag
           type: string
         swift.asset:
-          description: 'swift Asset '
+          description: swift Asset
           format: binary
           type: string
         swift.name:
@@ -29765,7 +31775,7 @@ components:
           description: terraform Architecture
           type: string
         terraform.asset:
-          description: 'terraform Asset '
+          description: terraform Asset
           format: binary
           type: string
         terraform.name:
@@ -29796,11 +31806,11 @@ components:
           description: terraform Version
           type: string
         yum.asset:
-          description: 'yum Asset '
+          description: yum Asset
           format: binary
           type: string
         yum.asset.filename:
-          description: yum Asset  Filename
+          description: yum Asset Filename
           type: string
         yum.directory:
           description: yum Directory

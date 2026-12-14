@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**AuthnRequestSigning** | Pointer to **string** | Whether outbound AuthnRequests are signed: ALWAYS, NEVER, or FOLLOW_IDP_METADATA (default for new configurations) to sign only when the Identity Provider metadata sets WantAuthnRequestsSigned&#x3D;true. Omit to leave the current setting unchanged. Only disable signing after confirming the Identity Provider does not validate AuthnRequest signatures, as that setting is not published in its metadata. | [optional] 
 **EmailAttribute** | Pointer to **string** | SAML attribute name for email | [optional] 
 **EntityId** | Pointer to **string** | SAML Service Provider&#39;s unique identifying URI | [optional] 
 **FirstNameAttribute** | Pointer to **string** | SAML attribute name for the first name | [optional] 
@@ -32,6 +33,31 @@ will change when the set of required properties is changed
 NewSamlConfigurationXOWithDefaults instantiates a new SamlConfigurationXO object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetAuthnRequestSigning
+
+`func (o *SamlConfigurationXO) GetAuthnRequestSigning() string`
+
+GetAuthnRequestSigning returns the AuthnRequestSigning field if non-nil, zero value otherwise.
+
+### GetAuthnRequestSigningOk
+
+`func (o *SamlConfigurationXO) GetAuthnRequestSigningOk() (*string, bool)`
+
+GetAuthnRequestSigningOk returns a tuple with the AuthnRequestSigning field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAuthnRequestSigning
+
+`func (o *SamlConfigurationXO) SetAuthnRequestSigning(v string)`
+
+SetAuthnRequestSigning sets AuthnRequestSigning field to given value.
+
+### HasAuthnRequestSigning
+
+`func (o *SamlConfigurationXO) HasAuthnRequestSigning() bool`
+
+HasAuthnRequestSigning returns a boolean if a field has been set.
 
 ### GetEmailAttribute
 
